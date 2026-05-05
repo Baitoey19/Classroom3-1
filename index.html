@@ -1,0 +1,132 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<title>จองโต๊ะเรียน</title>
+
+<style>
+  body { text-align: center; font-family: sans-serif; }
+  .top-bar { display: flex; justify-content: flex-end; margin: 10px 20px; }
+  .teacher { background:#333; color:white; padding:10px 20px; border-radius:10px; }
+
+  .row { display:flex; justify-content:center; align-items:center; margin:8px; }
+  .side { display:flex; }
+  .desk { display:flex; margin:5px; }
+
+  .seat {
+    width:70px; height:55px; margin:2px;
+    border:none; border-radius:8px; cursor:pointer;
+    font-size:12px;
+  }
+
+  .free { background:#4CAF50; color:white; }
+  .booked { background:#f44336; color:white; }
+
+  .walkway { width:40px; }
+
+  input { padding:8px; margin-top:10px; }
+  button.control { margin:5px; padding:6px 10px; }
+</style>
+</head>
+
+<body>
+
+<h2>📚 ระบบจองโต๊ะเรียน</h2>
+
+<input id="name" placeholder="ใส่ชื่อ">
+<br>
+<button class="control" onclick="clearAll()">ล้างทั้งหมด</button>
+
+<div class="top-bar">
+  <div class="teacher">🧑‍🏫 โต๊ะครู</div>
+</div>
+
+<div id="room"></div>
+
+<script>
+let seats = JSON.parse(localStorage.getItem("seats")) || Array(28).fill(null);
+
+function render() {
+  let html = "";
+  let i = 0;
+
+  for (let r = 0; r < 4; r++) {
+    html += `<div class="row">`;
+
+    // ซ้าย
+    html += `<div class="side">`;
+    for (let d = 0; d < 2; d++) {
+      html += `<div class="desk">`;
+      for (let s = 0; s < 2; s++) {
+        let name = seats[i];
+        html += `
+          <button class="seat ${name ? 'booked' : 'free'}"
+            onclick="seatAction(${i})">
+            ${name ? name : 'ว่าง'}
+          </button>
+        `;
+        i++;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+
+    html += `<div class="walkway"></div>`;
+
+    // ขวา
+    html += `<div class="side">`;
+    for (let d = 0; d < 2; d++) {
+      html += `<div class="desk">`;
+      for (let s = 0; s < 2; s++) {
+        let name = seats[i];
+        html += `
+          <button class="seat ${name ? 'booked' : 'free'}"
+            onclick="seatAction(${i})">
+            ${name ? name : 'ว่าง'}
+          </button>
+        `;
+        i++;
+      }
+      html += `</div>`;
+    }
+    html += `</div>`;
+
+    html += `</div>`;
+  }
+
+  document.getElementById("room").innerHTML = html;
+}
+
+function seatAction(i) {
+  let name = document.getElementById("name").value.trim();
+
+  if (seats[i]) {
+    // ถ้ามีคนจองแล้ว → ถามว่าจะลบไหม
+    if (confirm("ที่นั่งนี้จองแล้ว ต้องการลบไหม?")) {
+      seats[i] = null;
+    }
+  } else {
+    if (!name) {
+      alert("ใส่ชื่อก่อน");
+      return;
+    }
+    seats[i] = name;
+  }
+
+  localStorage.setItem("seats", JSON.stringify(seats));
+  render();
+}
+
+function clearAll() {
+  if (confirm("ล้างทั้งหมด?")) {
+    seats = Array(28).fill(null);
+    localStorage.removeItem("seats");
+    render();
+  }
+}
+
+render();
+</script>
+
+</body>
+  </html>
